@@ -135,7 +135,6 @@ input.t.bad{border-color:var(--bad);background:var(--bad-bg)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .mkgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}
 .mkb{padding:0 8px}
-.mkb:last-child:nth-child(odd){grid-column:1/-1}
 .mk{display:none;grid-column:2;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 6px 0 12px;border-radius:8px;background:var(--bg);border:1px dashed var(--line)}
 .mkt{font:700 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .day.k-ferias .mkt{color:var(--ok)}
@@ -198,12 +197,10 @@ input.t.bad{border-color:var(--bad);background:var(--bad-bg)}
       <button type="button" class="btn mkb" data-k="falta">Falta</button>
       <button type="button" class="btn mkb" data-k="atestado">Atestado</button>
       <button type="button" class="btn mkb" data-k="reciclagem">Reciclagem</button>
-      <button type="button" class="btn mkb" data-k="folga">Folga</button>
     </div>
-    <p class="hint">Toque em um deles e escolha no calendário o primeiro e o último dia. A palavra entra nos horários do seu turno, nesses dias. Cada dia também tem um botão Folga, e "Folga nos dias vazios" marca os dias passados que ficaram sem horário.</p>
+    <p class="hint">Toque em um deles e escolha no calendário o primeiro e o último dia. A palavra entra nos horários do seu turno, nesses dias.</p>
     <div class="rowbtns">
       <button type="button" id="btnAll" class="btn">Assinar dias preenchidos</button>
-      <button type="button" id="btnFolgas" class="btn">Folga nos dias vazios</button>
       <button type="button" id="btnClear" class="btn ghost">Limpar o mês</button>
     </div>
   </details>
@@ -369,7 +366,7 @@ function paint(){
     li.querySelector('.wd').textContent=SEM[new Date(ano,mes-1,d).getDay()];
     var mk=sheet.mark[d];
     li.classList.toggle('marked',!!mk);
-    li.classList.remove('k-ferias','k-falta','k-atestado','k-reciclagem');
+    li.classList.remove('k-ferias','k-falta','k-atestado','k-reciclagem','k-folga');
     if(mk){li.classList.add('k-'+mk);li.querySelector('.mkt').textContent=MK[mk];}
     var arr=sheet.t[d]||[];
     for(var i=0;i<6;i++){
@@ -440,20 +437,6 @@ function signAll(){
 $('#btnAll').addEventListener('click',function(){
   if(!sig){pending={type:'all'};openPad();return;}
   signAll();
-});
-/* Marca como folga os dias já passados que estão sem horário, sem marcação e sem assinatura. */
-$('#btnFolgas').addEventListener('click',function(){
-  var max=dim(),lim=max,c=0,d,a,hoje=new Date();
-  var cur=hoje.getFullYear()*12+hoje.getMonth(),sel=ano*12+(mes-1);
-  if(sel>cur)lim=0;else if(sel===cur)lim=Math.min(max,hoje.getDate()-1);
-  for(d=1;d<=lim;d++){
-    a=sheet.t[d]||[];
-    if(sheet.mark[d]||sheet.s[d])continue;
-    if(a.some(function(v){return !!v;}))continue;
-    sheet.mark[d]='folga';c++;
-  }
-  save();paint();
-  toast(c?c+(c===1?' dia marcado como folga':' dias marcados como folga'):'Nenhum dia vazio para marcar');
 });
 var clearT,clearArmed=false;
 $('#btnClear').addEventListener('click',function(){
